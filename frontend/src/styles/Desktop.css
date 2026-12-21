@@ -157,3 +157,16 @@
   color: #38bdf8;
   font-size: 14px;
 }
+/* Adjust desktop elements above the taskbar */
+
+.desktop-watermark {
+  bottom: 80px;
+}
+
+.desktop-icons {
+  bottom: 75px;
+}
+
+.desktop-brand {
+  top: calc(50% - 30px);
+}

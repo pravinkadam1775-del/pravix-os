@@ -1,6 +1,8 @@
 
 import { useState } from "react";
 import DesktopIcon from "./DesktopIcon";
+import Taskbar from "./Taskbar";
+import StartMenu from "./StartMenu";
 import "../styles/Desktop.css";
 
 const apps = [
@@ -14,9 +16,16 @@ const apps = [
 
 function Desktop() {
   const [selectedApp, setSelectedApp] = useState("");
+  const [showStartMenu, setShowStartMenu] = useState(false);
 
   function openApp(name) {
+    if (name === "Start Menu") {
+      setShowStartMenu((previous) => !previous);
+      return;
+    }
+
     setSelectedApp(name);
+    setShowStartMenu(false);
   }
 
   return (
@@ -36,6 +45,7 @@ function Desktop() {
       </div>
 
       <div className="desktop-brand">
+
         <div className="pravix-logo">P</div>
 
         <h1>PRAVIX OS</h1>
@@ -47,6 +57,7 @@ function Desktop() {
             {selectedApp} selected
           </div>
         )}
+
       </div>
 
       <div className="desktop-watermark">
@@ -54,6 +65,16 @@ function Desktop() {
         <p>Developer Preview 1.0.0</p>
         <p>Developed by Pravin Kadam</p>
       </div>
+
+      {showStartMenu && (
+        <StartMenu
+          apps={apps}
+          onAppClick={openApp}
+          onClose={() => setShowStartMenu(false)}
+        />
+      )}
+
+      <Taskbar onAppClick={openApp} />
 
     </div>
   );
