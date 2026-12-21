@@ -1,0 +1,159 @@
+
+.pravix-desktop {
+  width: 100%;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      ellipse at 20% 20%,
+      #123b70 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse at 80% 80%,
+      #172554 0%,
+      transparent 50%
+    ),
+    #030712;
+}
+
+/* Animated background glow */
+
+.background-glow {
+  position: absolute;
+  width: 500px;
+  height: 500px;
+
+  top: 50%;
+  left: 50%;
+
+  transform: translate(-50%, -50%);
+
+  background: #0284c7;
+  filter: blur(160px);
+  opacity: 0.15;
+
+  border-radius: 50%;
+  pointer-events: none;
+
+  animation: glowPulse 6s ease-in-out infinite;
+}
+
+/* Center branding */
+
+.desktop-brand {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+
+  transform: translate(-50%, -50%);
+
+  text-align: center;
+  width: 90%;
+}
+
+.pravix-logo {
+  width: 110px;
+  height: 110px;
+
+  margin: 0 auto 25px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  font-size: 65px;
+  font-weight: bold;
+  color: #38bdf8;
+
+  background: rgba(56, 189, 248, 0.06);
+  border: 1px solid #38bdf8;
+  border-radius: 28px;
+
+  box-shadow: 0 0 50px rgba(56, 189, 248, 0.25);
+}
+
+.desktop-brand h1 {
+  font-size: clamp(30px, 6vw, 55px);
+  letter-spacing: 10px;
+  color: #ffffff;
+}
+
+.desktop-brand p {
+  margin-top: 12px;
+  font-size: 17px;
+  letter-spacing: 4px;
+  color: #38bdf8;
+}
+
+/* Bottom-right watermark */
+
+.desktop-watermark {
+  position: absolute;
+  bottom: 25px;
+  right: 25px;
+
+  color: rgba(255, 255, 255, 0.35);
+  text-align: right;
+}
+
+.desktop-watermark h4 {
+  font-size: 15px;
+  margin-bottom: 5px;
+}
+
+.desktop-watermark p {
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* Background animation */
+
+@keyframes glowPulse {
+  0%, 100% {
+    opacity: 0.15;
+  }
+
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .background-glow {
+    animation: none;
+  }
+}
+
+/* Desktop application icons */
+
+.desktop-icons {
+  position: absolute;
+  top: 20px;
+  left: 15px;
+  bottom: 20px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  overflow-y: auto;
+  z-index: 10;
+}
+
+/* Application selection message */
+
+.selected-app {
+  display: inline-block;
+  margin-top: 25px;
+  padding: 10px 20px;
+
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 10px;
+
+  color: #38bdf8;
+  font-size: 14px;
+}
