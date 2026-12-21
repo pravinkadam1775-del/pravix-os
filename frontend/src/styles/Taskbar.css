@@ -16,6 +16,7 @@
 
   border-top: 1px solid rgba(255, 255, 255, 0.12);
 
+  box-sizing: border-box;
   z-index: 100;
 }
 
@@ -27,12 +28,16 @@
 
 .start-button,
 .taskbar-icon {
+  position: relative;
+
   width: 42px;
   height: 42px;
 
   display: flex;
   align-items: center;
   justify-content: center;
+
+  padding: 0;
 
   background: transparent;
   border: 1px solid transparent;
@@ -70,55 +75,7 @@
   outline: 2px solid #38bdf8;
 }
 
-.system-tray {
-  position: absolute;
-  right: 20px;
-
-  display: flex;
-  align-items: center;
-  gap: 12px;
-
-  color: white;
-  font-size: 16px;
-}
-
-.taskbar-clock {
-  font-size: 12px;
-  text-align: right;
-  line-height: 1.5;
-}
-
-@media (max-width: 600px) {
-  .taskbar {
-    justify-content: flex-start;
-    padding-left: 8px;
-  }
-
-  .taskbar-apps {
-    gap: 3px;
-  }
-
-  .start-button,
-  .taskbar-icon {
-    width: 32px;
-    height: 36px;
-    font-size: 20px;
-  }
-
-  .system-tray {
-    right: 8px;
-  }
-
-  .system-tray > span {
-    display: none;
-  }
-}
-
-/* Running application indicator */
-
-.taskbar-icon {
-  position: relative;
-}
+/* Running applications */
 
 .taskbar-icon.running::after {
   content: "";
@@ -146,13 +103,66 @@
   width: 18px;
 }
 
+/* System tray */
+
+.system-tray {
+  position: absolute;
+  right: 20px;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  color: white;
+  font-size: 16px;
+}
+
+.taskbar-clock {
+  font-size: 12px;
+  text-align: right;
+  line-height: 1.5;
+}
+
+/* Responsive taskbar */
+
+@media (max-width: 700px) {
+  .taskbar {
+    justify-content: flex-start;
+    padding-left: 8px;
+  }
+
+  .taskbar-apps {
+    gap: 3px;
+  }
+
+  .start-button,
+  .taskbar-icon {
+    width: 32px;
+    height: 36px;
+    font-size: 20px;
+  }
+
+  .system-tray {
+    right: 8px;
+  }
+
+  .system-tray > span {
+    display: none;
+  }
+}
+
 @media (max-width: 400px) {
   .taskbar-apps {
     gap: 1px;
   }
 
-  .taskbar-icon,
-  .start-button {
+  .start-button,
+  .taskbar-icon {
     width: 28px;
+    font-size: 18px;
+  }
+
+  .taskbar-clock {
+    font-size: 10px;
   }
 }

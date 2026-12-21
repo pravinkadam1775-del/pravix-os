@@ -1,14 +1,11 @@
 
-/* PRAVIX OS - Application Window */
+/* PRAVIX OS - Window Management */
 
 .app-window {
   position: absolute;
-  top: calc(50% - 30px);
-  left: 50%;
-  transform: translate(-50%, -50%);
 
-  width: min(650px, calc(100% - 30px));
-  height: min(400px, calc(100% - 100px));
+  width: min(650px, calc(100% - 20px));
+  height: min(400px, calc(100% - 80px));
 
   display: flex;
   flex-direction: column;
@@ -16,19 +13,18 @@
   background: #0f1c30;
   color: white;
 
-  border: 1px solid rgba(56, 189, 248, 0.25);
+  border: 1px solid rgba(56, 189, 248, 0.3);
   border-radius: 14px;
 
-  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
 
   overflow: hidden;
   box-sizing: border-box;
-  z-index: 50;
 
-  animation: windowOpen 0.25s ease;
+  animation: windowOpen 0.2s ease;
 }
 
-/* Window title bar */
+/* Draggable title bar */
 
 .window-titlebar {
   height: 45px;
@@ -38,10 +34,18 @@
   justify-content: space-between;
   align-items: center;
 
+  padding-left: 15px;
+
   background: #1b2b42;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 
-  padding-left: 15px;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.window-titlebar:active {
+  cursor: grabbing;
 }
 
 .window-title {
@@ -63,7 +67,7 @@
 
 .window-control,
 .window-close {
-  width: 50px;
+  width: 45px;
   height: 100%;
 
   display: flex;
@@ -137,17 +141,15 @@
 /* Maximized window */
 
 .app-window.maximized {
-  top: 0;
-  left: 0;
-
   width: 100%;
   height: calc(100% - 60px);
 
-  transform: none;
   border-radius: 0;
-
   animation: none;
-  box-sizing: border-box;
+}
+
+.app-window.maximized .window-titlebar {
+  cursor: default;
 }
 
 /* Minimized window */
@@ -161,12 +163,12 @@
 @keyframes windowOpen {
   from {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.92);
+    scale: 0.96;
   }
 
   to {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    scale: 1;
   }
 }
 

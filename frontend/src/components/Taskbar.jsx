@@ -4,20 +4,17 @@ import "../styles/Taskbar.css";
 
 function Taskbar({
   onAppClick,
-  activeApp,
-  isMinimized,
+  windows = [],
+  focusedApp,
 }) {
-
   const [time, setTime] = useState(new Date());
 
   useEffect(() => {
-
     const timer = setInterval(() => {
       setTime(new Date());
     }, 1000);
 
     return () => clearInterval(timer);
-
   }, []);
 
   const pinnedApps = [
@@ -29,20 +26,19 @@ function Taskbar({
 
   const taskbarApps = [...pinnedApps];
 
-  // Add running applications to the taskbar
+  windows.forEach((app) => {
+    const exists = taskbarApps.some(
+      (item) => item.name === app.name
+    );
 
-  if (
-    activeApp &&
-    !pinnedApps.some((app) => app.name === activeApp.name)
-  ) {
-    taskbarApps.push(activeApp);
-  }
+    if (!exists) {
+      taskbarApps.push(app);
+    }
+  });
 
   return (
     <div className="taskbar">
-
       <div className="taskbar-apps">
-
         <button
           className="start-button"
           title="Start"
@@ -51,35 +47,35 @@ function Taskbar({
           P
         </button>
 
-        {taskbarApps.map((app) => (
+        {taskbarApps.map((app) => {
+          const running = windows.some(
+            (item) => item.name === app.name
+          );
 
-          <button
-            key={app.name}
-            className={`taskbar-icon
-              ${activeApp?.name === app.name ? "running" : ""}
-              ${
-                activeApp?.name === app.name && !isMinimized
-                  ? "focused"
-                  : ""
-              }`}
-            title={app.name}
-            onClick={() => onAppClick(app.name)}
-          >
-            {app.icon}
-          </button>
+          const focused =
+            focusedApp?.name === app.name;
 
-        ))}
-
+          return (
+            <button
+              key={app.name}
+              className={`taskbar-icon
+                ${running ? "running" : ""}
+                ${focused ? "focused" : ""}`}
+              title={app.name}
+              aria-label={app.name}
+              onClick={() => onAppClick(app.name)}
+            >
+              {app.icon}
+            </button>
+          );
+        })}
       </div>
 
       <div className="system-tray">
-
-        <span title="Network status placeholder">📶</span>
-
+        <span title="Network placeholder">📶</span>
         <span title="Volume placeholder">🔊</span>
 
         <div className="taskbar-clock">
-
           <div>
             {time.toLocaleTimeString("en-IN", {
               hour: "2-digit",
@@ -91,11 +87,8 @@ function Taskbar({
           <div>
             {time.toLocaleDateString("en-GB")}
           </div>
-
         </div>
-
       </div>
-
     </div>
   );
 }
