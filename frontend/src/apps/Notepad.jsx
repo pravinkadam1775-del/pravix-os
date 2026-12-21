@@ -1,64 +1,23 @@
 
 import { useState, useEffect, useRef } from "react";
+
+import {
+  getFiles,
+  createItem,
+  renameItem,
+  deleteItem,
+  updateFile,
+  getUniqueName,
+  ensureDocumentsFolder,
+  migrateNotepadFiles,
+} from "../services/fileSystem";
+
 import "../styles/Notepad.css";
 
-const STORAGE_KEY = "pravix-notepad-files";
-const OLD_STORAGE_KEY = "pravix-notepad";
+function Notepad({ requestedFile }) {
+  const [documents, setDocuments] = useState([]);
 
-// Create a document
-
-function createDocument(
-  filename = "Untitled.txt",
-  content = ""
-) {
-  return {
-    id: crypto.randomUUID(),
-    filename,
-    content,
-    updatedAt: new Date().toISOString(),
-  };
-}
-
-// Load saved documents
-
-function loadDocuments() {
-  try {
-    const saved = JSON.parse(
-      localStorage.getItem(STORAGE_KEY)
-    );
-
-    if (Array.isArray(saved)) {
-      return saved;
-    }
-
-    // Preserve document from previous version
-
-    const oldDocument = JSON.parse(
-      localStorage.getItem(OLD_STORAGE_KEY)
-    );
-
-    if (oldDocument) {
-      return [
-        createDocument(
-          oldDocument.filename || "Untitled.txt",
-          oldDocument.content || ""
-        ),
-      ];
-    }
-  } catch (error) {
-    console.error("Unable to load documents", error);
-  }
-
-  return [createDocument()];
-}
-
-function Notepad() {
-  const [documents, setDocuments] =
-    useState(loadDocuments);
-
-  const [activeId, setActiveId] = useState(
-    () => documents[0]?.id || null
-  );
+  const [activeId, setActiveId] = useState(null);
 
   const [search, setSearch] = useState("");
 
@@ -66,112 +25,150 @@ function Notepad() {
 
   const fileInput = useRef(null);
 
+  // Synchronize with virtual file system
+
+  useEffect(() => {
+    function refreshDocuments() {
+      try {
+        const files = getFiles().filter(
+          (file) => file.type === "file"
+        );
+
+        setDocuments(files);
+
+        setActiveId((previous) =>
+          files.some((file) => file.id === previous)
+            ? previous
+            : files[0]?.id || null
+        );
+      } catch {
+        setStatus("Unable to load documents");
+      }
+    }
+
+    try {
+      migrateNotepadFiles();
+    } catch {
+      setStatus("Migration failed - old data retained");
+    }
+
+    refreshDocuments();
+
+    window.addEventListener(
+      "pravix-files-changed",
+      refreshDocuments
+    );
+
+    window.addEventListener(
+      "storage",
+      refreshDocuments
+    );
+
+    return () => {
+      window.removeEventListener(
+        "pravix-files-changed",
+        refreshDocuments
+      );
+
+      window.removeEventListener(
+        "storage",
+        refreshDocuments
+      );
+    };
+  }, []);
+
+  // Open a file requested by File Manager
+
+  useEffect(() => {
+    if (requestedFile?.id) {
+      setActiveId(requestedFile.id);
+      setSearch("");
+      setStatus("Document opened");
+    }
+  }, [requestedFile]);
+
   const activeDocument = documents.find(
     (doc) => doc.id === activeId
   );
 
-  // Automatically save all documents
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(documents)
-      );
-
-      setStatus("Auto-saved");
-    } catch {
-      setStatus("Storage unavailable");
-    }
-  }, [documents]);
-
-  // Create a unique filename
-
-  function getUniqueName(name) {
-    const existingNames = new Set(
-      documents.map((doc) =>
-        doc.filename.toLowerCase()
-      )
-    );
-
-    if (!existingNames.has(name.toLowerCase())) {
-      return name;
-    }
-
-    const extensionIndex = name.lastIndexOf(".");
-
-    const base =
-      extensionIndex > 0
-        ? name.slice(0, extensionIndex)
-        : name;
-
-    const extension =
-      extensionIndex > 0
-        ? name.slice(extensionIndex)
-        : "";
-
-    let number = 1;
-
-    while (
-      existingNames.has(
-        `${base}-${number}${extension}`.toLowerCase()
-      )
-    ) {
-      number++;
-    }
-
-    return `${base}-${number}${extension}`;
-  }
-
-  // Create a new file
+  // Create a new document
 
   function newFile() {
-    const newDocument = createDocument(
-      getUniqueName("Untitled.txt")
-    );
+    try {
+      const parentId = ensureDocumentsFolder();
 
-    setDocuments((previous) => [
-      ...previous,
-      newDocument,
-    ]);
+      const name = getUniqueName(
+        "Untitled.txt",
+        parentId
+      );
 
-    setActiveId(newDocument.id);
-    setSearch("");
-    setStatus("New document created");
+      const file = createItem(
+        name,
+        "file",
+        parentId
+      );
+
+      setActiveId(file.id);
+      setSearch("");
+      setStatus("New document created");
+    } catch (error) {
+      setStatus(error.message);
+    }
   }
 
-  // Update the selected document
+  // Automatically save document content
 
-  function updateDocument(field, value) {
-    setDocuments((previous) =>
-      previous.map((doc) =>
-        doc.id === activeId
-          ? {
-              ...doc,
-              [field]: value,
-              updatedAt: new Date().toISOString(),
-            }
-          : doc
-      )
-    );
+  function changeContent(content) {
+    if (!activeDocument) return;
+
+    try {
+      updateFile(activeDocument.id, content);
+
+      setStatus("Auto-saved");
+    } catch (error) {
+      setStatus(error.message);
+    }
   }
 
-  // Save all documents
+  // Rename document
+
+  function renameFile() {
+    if (!activeDocument) return;
+
+    const name = window.prompt(
+      "Enter filename:",
+      activeDocument.name
+    );
+
+    if (name === null) return;
+
+    try {
+      renameItem(activeDocument.id, name);
+
+      setStatus("Document renamed");
+    } catch (error) {
+      window.alert(error.message);
+    }
+  }
+
+  // Save document
 
   function saveFile() {
+    if (!activeDocument) return;
+
     try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(documents)
+      updateFile(
+        activeDocument.id,
+        activeDocument.content || ""
       );
 
       setStatus("Saved successfully");
-    } catch {
-      setStatus("Unable to save");
+    } catch (error) {
+      setStatus(error.message);
     }
   }
 
-  // Import a text file
+  // Import text file
 
   async function openFile(event) {
     const file = event.target.files?.[0];
@@ -181,33 +178,37 @@ function Notepad() {
     try {
       const content = await file.text();
 
-      const importedDocument = createDocument(
-        getUniqueName(file.name),
+      const parentId = ensureDocumentsFolder();
+
+      const name = getUniqueName(
+        file.name,
+        parentId
+      );
+
+      const importedFile = createItem(
+        name,
+        "file",
+        parentId,
         content
       );
 
-      setDocuments((previous) => [
-        ...previous,
-        importedDocument,
-      ]);
-
-      setActiveId(importedDocument.id);
+      setActiveId(importedFile.id);
       setSearch("");
       setStatus("File imported");
-    } catch {
-      setStatus("Unable to open file");
+    } catch (error) {
+      setStatus(error.message);
     } finally {
       event.target.value = "";
     }
   }
 
-  // Download the selected document
+  // Download document
 
   function downloadFile() {
     if (!activeDocument) return;
 
     const blob = new Blob(
-      [activeDocument.content],
+      [activeDocument.content || ""],
       { type: "text/plain;charset=utf-8" }
     );
 
@@ -215,34 +216,30 @@ function Notepad() {
 
     const link = document.createElement("a");
 
-    const name =
-      activeDocument.filename.trim() ||
-      "Untitled.txt";
-
     link.href = url;
-
-    link.download = name.toLowerCase().endsWith(".txt")
-      ? name
-      : `${name}.txt`;
+    link.download = activeDocument.name;
 
     document.body.appendChild(link);
 
     link.click();
     link.remove();
 
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setTimeout(
+      () => URL.revokeObjectURL(url),
+      1000
+    );
 
     setStatus("Download requested");
   }
 
-  // Copy document content
+  // Copy text
 
   async function copyText() {
     if (!activeDocument) return;
 
     try {
       await navigator.clipboard.writeText(
-        activeDocument.content
+        activeDocument.content || ""
       );
 
       setStatus("Copied to clipboard");
@@ -251,7 +248,7 @@ function Notepad() {
     }
   }
 
-  // Clear the selected document
+  // Clear document
 
   function clearText() {
     if (!activeDocument) return;
@@ -260,31 +257,29 @@ function Notepad() {
       return;
     }
 
-    updateDocument("content", "");
+    changeContent("");
   }
 
-  // Delete the selected document
+  // Delete document
 
   function deleteFile() {
     if (!activeDocument) return;
 
-    const confirmed = window.confirm(
-      `Delete "${activeDocument.filename}" permanently?`
-    );
+    if (
+      !window.confirm(
+        `Delete "${activeDocument.name}" permanently?`
+      )
+    ) {
+      return;
+    }
 
-    if (!confirmed) return;
+    try {
+      deleteItem(activeDocument.id);
 
-    const remainingDocuments = documents.filter(
-      (doc) => doc.id !== activeId
-    );
-
-    setDocuments(remainingDocuments);
-
-    setActiveId(
-      remainingDocuments[0]?.id || null
-    );
-
-    setStatus("Document deleted");
+      setStatus("Document deleted");
+    } catch (error) {
+      setStatus(error.message);
+    }
   }
 
   // Keyboard shortcuts
@@ -305,24 +300,18 @@ function Notepad() {
     }
   }
 
-  // Search documents
-
   const filteredDocuments = documents.filter(
     (doc) =>
-      doc.filename
+      doc.name
         .toLowerCase()
         .includes(search.toLowerCase())
   );
-
-  // Document statistics
 
   const content = activeDocument?.content || "";
 
   const words = content.trim()
     ? content.trim().split(/\s+/).length
     : 0;
-
-  const characters = content.length;
 
   const lines = content.split("\n").length;
 
@@ -331,17 +320,12 @@ function Notepad() {
       className="notepad-app"
       onKeyDown={handleKeyboard}
     >
-      {/* Header */}
-
       <div className="notepad-header">
         <h2>PRAVIX Notepad</h2>
-
-        <span>Multi-Document Editor</span>
+        <span>Shared File System</span>
       </div>
 
       <div className="notepad-layout">
-
-        {/* File management sidebar */}
 
         <aside className="notepad-sidebar">
 
@@ -354,9 +338,8 @@ function Notepad() {
 
           <input
             className="notepad-search"
-            type="text"
             placeholder="Search files..."
-            aria-label="Search documents"
+            aria-label="Search files"
             value={search}
             onChange={(event) =>
               setSearch(event.target.value)
@@ -372,13 +355,9 @@ function Notepad() {
             {filteredDocuments.map((doc) => (
               <button
                 key={doc.id}
-                className={`notepad-file-item
-                  ${
-                    activeId === doc.id
-                      ? "active"
-                      : ""
-                  }`}
-                title={doc.filename}
+                className={`notepad-file-item ${
+                  activeId === doc.id ? "active" : ""
+                }`}
                 onClick={() => {
                   setActiveId(doc.id);
                   setStatus("Document opened");
@@ -387,7 +366,7 @@ function Notepad() {
                 <span>📄</span>
 
                 <span className="notepad-file-name">
-                  {doc.filename || "Untitled.txt"}
+                  {doc.name}
                 </span>
               </button>
             ))}
@@ -402,8 +381,6 @@ function Notepad() {
 
         </aside>
 
-        {/* Main editor */}
-
         <div className="notepad-main">
 
           <div className="notepad-toolbar">
@@ -411,7 +388,7 @@ function Notepad() {
             <button
               onClick={() => fileInput.current.click()}
             >
-              📂 Open
+              📂 Import
             </button>
 
             <button
@@ -419,6 +396,13 @@ function Notepad() {
               disabled={!activeDocument}
             >
               💾 Save
+            </button>
+
+            <button
+              onClick={renameFile}
+              disabled={!activeDocument}
+            >
+              Rename
             </button>
 
             <button
@@ -462,46 +446,32 @@ function Notepad() {
 
           {activeDocument ? (
             <>
-              {/* Filename */}
-
               <input
                 className="notepad-filename"
-                type="text"
-                aria-label="Filename"
-                placeholder="Enter filename"
-                value={activeDocument.filename}
-                onChange={(event) =>
-                  updateDocument(
-                    "filename",
-                    event.target.value
-                  )
-                }
+                value={activeDocument.name}
+                aria-label="Current filename"
+                readOnly
+                onDoubleClick={renameFile}
+                title="Double-click to rename"
               />
-
-              {/* Text editor */}
 
               <textarea
                 className="notepad-editor"
                 aria-label="Document content"
                 placeholder="Start writing here..."
                 spellCheck={false}
-                value={activeDocument.content}
+                value={content}
                 onChange={(event) =>
-                  updateDocument(
-                    "content",
-                    event.target.value
-                  )
+                  changeContent(event.target.value)
                 }
               />
-
-              {/* Status bar */}
 
               <div className="notepad-statusbar">
 
                 <div className="notepad-statistics">
                   <span>Lines: {lines}</span>
                   <span>Words: {words}</span>
-                  <span>Characters: {characters}</span>
+                  <span>Characters: {content.length}</span>
                 </div>
 
                 <span
@@ -515,7 +485,6 @@ function Notepad() {
             </>
           ) : (
             <div className="notepad-empty">
-
               <span>📝</span>
 
               <h3>No document selected</h3>
@@ -525,7 +494,6 @@ function Notepad() {
               <button onClick={newFile}>
                 + Create Document
               </button>
-
             </div>
           )}
 

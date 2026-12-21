@@ -1,0 +1,422 @@
+
+/* PRAVIX OS - File Manager */
+
+.fm-app {
+  width: 100%;
+  height: 100%;
+  min-height: 290px;
+
+  display: flex;
+  flex-direction: column;
+
+  background: #101e32;
+  color: white;
+
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: 12px;
+
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Header */
+
+.fm-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  padding: 12px;
+
+  background: #14263e;
+}
+
+.fm-header h2 {
+  margin: 0;
+  color: #38bdf8;
+  font-size: 18px;
+}
+
+.fm-header span {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+/* Toolbar */
+
+.fm-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+
+  padding: 8px;
+
+  background: #1b2b42;
+}
+
+.fm-toolbar button,
+.fm-editor-actions button {
+  padding: 7px 9px;
+
+  background: #20354e;
+  color: white;
+
+  border: 1px solid transparent;
+  border-radius: 5px;
+
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.fm-toolbar button:hover,
+.fm-editor-actions button:hover {
+  background: #304761;
+}
+
+.fm-toolbar button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.fm-toolbar .fm-delete:hover {
+  background: #991b1b;
+}
+
+/* Address bar */
+
+.fm-address {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+
+  padding: 8px 12px;
+
+  background: #081322;
+  color: #94a3b8;
+
+  border-bottom: 1px solid #203149;
+
+  font-size: 12px;
+}
+
+.fm-address button {
+  padding: 3px;
+
+  background: transparent;
+  color: #38bdf8;
+
+  border: none;
+
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.fm-address button:hover {
+  text-decoration: underline;
+}
+
+/* Main layout */
+
+.fm-layout {
+  flex: 1;
+  min-height: 0;
+
+  display: flex;
+}
+
+/* Sidebar */
+
+.fm-sidebar {
+  width: 145px;
+  flex-shrink: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  padding: 10px;
+
+  background: #142238;
+
+  border-right: 1px solid #203149;
+
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.fm-sidebar-title {
+  color: #64748b;
+  font-size: 10px;
+
+  margin-bottom: 8px;
+}
+
+.fm-sidebar button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 9px 7px;
+
+  background: transparent;
+  color: #cbd5e1;
+
+  border: 1px solid transparent;
+  border-radius: 6px;
+
+  font-size: 12px;
+  text-align: left;
+  overflow-wrap: anywhere;
+
+  cursor: pointer;
+}
+
+.fm-sidebar button:hover {
+  background: #20354e;
+}
+
+.fm-sidebar button.active {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.3);
+  color: #38bdf8;
+}
+
+/* Main content */
+
+.fm-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  padding: 10px;
+
+  background: #0b1728;
+}
+
+/* Search */
+
+.fm-search {
+  width: 100%;
+
+  padding: 8px;
+
+  background: #142238;
+  color: white;
+
+  border: 1px solid #304761;
+  border-radius: 6px;
+
+  font-size: 12px;
+  outline: none;
+
+  box-sizing: border-box;
+
+  margin-bottom: 10px;
+}
+
+.fm-search:focus {
+  border-color: #38bdf8;
+}
+
+/* File grid */
+
+.fm-grid {
+  flex: 1;
+  min-height: 0;
+
+  display: grid;
+
+  grid-template-columns:
+    repeat(auto-fill, minmax(85px, 1fr));
+
+  align-content: start;
+
+  gap: 8px;
+
+  overflow-y: auto;
+}
+
+.fm-item {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+
+  padding: 12px 5px;
+
+  background: transparent;
+  color: #e2e8f0;
+
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  cursor: pointer;
+}
+
+.fm-item:hover {
+  background: #203149;
+}
+
+.fm-item.selected {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+.fm-item-icon {
+  font-size: 35px;
+}
+
+.fm-item-name {
+  width: 100%;
+
+  font-size: 11px;
+  text-align: center;
+
+  overflow-wrap: anywhere;
+}
+
+/* Empty folder */
+
+.fm-empty {
+  grid-column: 1 / -1;
+
+  padding: 20px;
+
+  text-align: center;
+  color: #64748b;
+}
+
+.fm-empty span {
+  font-size: 35px;
+}
+
+.fm-empty p {
+  font-size: 12px;
+}
+
+/* Text file editor */
+
+.fm-editor {
+  flex: 1;
+  min-height: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fm-editor h3 {
+  margin: 0;
+
+  color: #38bdf8;
+  font-size: 14px;
+}
+
+.fm-editor textarea {
+  flex: 1;
+  min-height: 80px;
+
+  width: 100%;
+
+  padding: 10px;
+
+  background: #050c15;
+  color: #e2e8f0;
+
+  border: 1px solid #304761;
+  border-radius: 6px;
+
+  font-family: Consolas, monospace;
+  font-size: 13px;
+
+  resize: none;
+  outline: none;
+
+  box-sizing: border-box;
+}
+
+.fm-editor-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.fm-editor-actions button:first-child {
+  background: #0284c7;
+}
+
+/* Status bar */
+
+.fm-statusbar {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px;
+
+  padding: 8px;
+
+  background: #142238;
+  color: #94a3b8;
+
+  border-top: 1px solid #203149;
+
+  font-size: 10px;
+}
+
+.fm-statusbar span:last-child {
+  color: #4ade80;
+}
+
+/* Scrollbar */
+
+.fm-app ::-webkit-scrollbar {
+  width: 6px;
+}
+
+.fm-app ::-webkit-scrollbar-thumb {
+  background: #304761;
+  border-radius: 10px;
+}
+
+.fm-app button:focus-visible {
+  outline: 2px solid #38bdf8;
+}
+
+/* Responsive design */
+
+@media (max-width: 500px) {
+  .fm-sidebar {
+    width: 95px;
+    padding: 5px;
+  }
+
+  .fm-sidebar button {
+    font-size: 10px;
+    gap: 4px;
+  }
+
+  .fm-header h2 {
+    font-size: 15px;
+  }
+
+  .fm-toolbar button {
+    padding: 5px;
+    font-size: 10px;
+  }
+
+  .fm-grid {
+    grid-template-columns:
+      repeat(auto-fill, minmax(65px, 1fr));
+  }
+
+  .fm-item-icon {
+    font-size: 28px;
+  }
+}

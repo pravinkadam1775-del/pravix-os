@@ -1,5 +1,5 @@
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 
 import DesktopIcon from "./DesktopIcon";
 import Taskbar from "./Taskbar";
@@ -8,8 +8,16 @@ import Window from "./Window";
 
 import Calculator from "../apps/Calculator";
 import Notepad from "../apps/Notepad";
+import Terminal from "../apps/Terminal";
+import FileManager from "../apps/FileManager";
+
+import {
+  migrateNotepadFiles,
+} from "../services/fileSystem";
 
 import "../styles/Desktop.css";
+
+// Available applications
 
 const apps = [
   { id: 1, icon: "📁", name: "File Manager" },
@@ -19,6 +27,8 @@ const apps = [
   { id: 5, icon: "🤖", name: "PRAVIX AI" },
   { id: 6, icon: "⚙️", name: "Settings" },
 ];
+
+// Bring selected window to front
 
 function bringToFront(items, id) {
   const sorted = [...items].sort(
@@ -43,33 +53,7 @@ function bringToFront(items, id) {
   );
 }
 
-// Load built-in applications
-
-function renderApplication(app) {
-  switch (app.name) {
-
-    case "Calculator":
-      return <Calculator />;
-
-    case "Notepad":
-      return <Notepad />;
-
-    default:
-      return (
-        <div className="app-placeholder">
-
-          <div className="placeholder-icon">
-            {app.icon}
-          </div>
-
-          <h2>{app.name}</h2>
-
-          <p>Application is under development.</p>
-
-        </div>
-      );
-  }
-}
+// Main Desktop component
 
 function Desktop() {
   const desktopRef = useRef(null);
@@ -79,9 +63,30 @@ function Desktop() {
   const [showStartMenu, setShowStartMenu] =
     useState(false);
 
+  const [requestedFile, setRequestedFile] =
+    useState(null);
+
+  // Migrate previously saved Notepad documents
+
+  useEffect(() => {
+    try {
+      migrateNotepadFiles();
+    } catch (error) {
+      console.error(
+        "Notepad migration failed:",
+        error
+      );
+    }
+  }, []);
+
+  // Open application
+
   function openApp(name) {
     if (name === "Start Menu") {
-      setShowStartMenu((previous) => !previous);
+      setShowStartMenu(
+        (previous) => !previous
+      );
+
       return;
     }
 
@@ -92,6 +97,8 @@ function Desktop() {
     if (!app) return;
 
     const desktop = desktopRef.current;
+
+    if (!desktop) return;
 
     const width = Math.min(
       650,
@@ -104,19 +111,31 @@ function Desktop() {
     );
 
     setWindows((previous) => {
+
+      // Check if application is already open
+
       const existing = previous.find(
         (item) => item.id === app.id
       );
 
       if (existing) {
-        const updated = previous.map((item) =>
-          item.id === app.id
-            ? { ...item, isMinimized: false }
-            : item
+        const updated = previous.map(
+          (item) =>
+            item.id === app.id
+              ? {
+                  ...item,
+                  isMinimized: false,
+                }
+              : item
         );
 
-        return bringToFront(updated, app.id);
+        return bringToFront(
+          updated,
+          app.id
+        );
       }
+
+      // Calculate window position
 
       const offset = previous.length * 25;
 
@@ -129,6 +148,8 @@ function Desktop() {
         0,
         desktop.clientHeight - height - 60
       );
+
+      // Create new application window
 
       const newWindow = {
         ...app,
@@ -152,7 +173,9 @@ function Desktop() {
         ),
 
         isMinimized: false,
+
         isMaximized: false,
+
         zIndex: 20,
       };
 
@@ -165,21 +188,106 @@ function Desktop() {
     setShowStartMenu(false);
   }
 
+  // Open file in Notepad
+  // Used by File Manager and Terminal
+
+  function openFileInNotepad(fileId) {
+    setRequestedFile({
+      id: fileId,
+    });
+
+    openApp("Notepad");
+  }
+
+  // Render applications
+
+  function renderApplication(app) {
+    switch (app.name) {
+
+      // Calculator
+
+      case "Calculator":
+        return <Calculator />;
+
+      // Notepad
+
+      case "Notepad":
+        return (
+          <Notepad
+            requestedFile={requestedFile}
+          />
+        );
+
+      // Terminal with Notepad integration
+
+      case "Terminal":
+        return (
+          <Terminal
+            onOpenFile={openFileInNotepad}
+          />
+        );
+
+      // File Manager with Notepad integration
+
+      case "File Manager":
+        return (
+          <FileManager
+            onOpenFile={openFileInNotepad}
+          />
+        );
+
+      // Upcoming applications
+
+      default:
+        return (
+          <div className="app-placeholder">
+
+            <div className="placeholder-icon">
+              {app.icon}
+            </div>
+
+            <h2>{app.name}</h2>
+
+            <p>
+              Application is under development.
+            </p>
+
+          </div>
+        );
+    }
+  }
+
+  // Close application
+
   function closeApp(id) {
+
+    if (id === 2) {
+      setRequestedFile(null);
+    }
+
     setWindows((previous) =>
-      previous.filter((item) => item.id !== id)
+      previous.filter(
+        (item) => item.id !== id
+      )
     );
   }
+
+  // Minimize application
 
   function minimizeApp(id) {
     setWindows((previous) =>
       previous.map((item) =>
         item.id === id
-          ? { ...item, isMinimized: true }
+          ? {
+              ...item,
+              isMinimized: true,
+            }
           : item
       )
     );
   }
+
+  // Maximize and restore application
 
   function maximizeApp(id) {
     setWindows((previous) =>
@@ -188,7 +296,8 @@ function Desktop() {
           item.id === id
             ? {
                 ...item,
-                isMaximized: !item.isMaximized,
+                isMaximized:
+                  !item.isMaximized,
               }
             : item
         ),
@@ -197,35 +306,52 @@ function Desktop() {
     );
   }
 
+  // Focus application
+
   function focusApp(id) {
     setWindows((previous) =>
       bringToFront(previous, id)
     );
   }
 
+  // Move application window
+
   function moveApp(id, x, y) {
     setWindows((previous) =>
       previous.map((item) =>
         item.id === id
-          ? { ...item, x, y }
+          ? {
+              ...item,
+              x,
+              y,
+            }
           : item
       )
     );
   }
 
+  // Find currently focused application
+
   const focusedApp = windows
-    .filter((item) => !item.isMinimized)
+    .filter(
+      (item) => !item.isMinimized
+    )
     .reduce(
       (highest, item) =>
-        !highest || item.zIndex > highest.zIndex
+        !highest ||
+        item.zIndex > highest.zIndex
           ? item
           : highest,
       null
     );
 
+  // Handle taskbar application clicks
+
   function handleTaskbarClick(name) {
+
     if (name === "Start Menu") {
       openApp(name);
+
       return;
     }
 
@@ -239,9 +365,13 @@ function Desktop() {
       focusedApp?.id === existing.id
     ) {
       minimizeApp(existing.id);
+
       setShowStartMenu(false);
+
     } else {
+
       openApp(name);
+
     }
   }
 
@@ -250,26 +380,35 @@ function Desktop() {
       className="pravix-desktop"
       ref={desktopRef}
     >
+
+      {/* Desktop background */}
+
       <div className="background-glow"></div>
 
-      {/* Desktop icons */}
+      {/* Desktop application icons */}
 
       <div className="desktop-icons">
+
         {apps.map((app) => (
           <DesktopIcon
             key={app.id}
             icon={app.icon}
             name={app.name}
-            onClick={() => openApp(app.name)}
+            onClick={() =>
+              openApp(app.name)
+            }
           />
         ))}
+
       </div>
 
-      {/* Desktop branding */}
+      {/* PRAVIX OS branding */}
 
       <div className="desktop-brand">
 
-        <div className="pravix-logo">P</div>
+        <div className="pravix-logo">
+          P
+        </div>
 
         <h1>PRAVIX OS</h1>
 
@@ -301,7 +440,9 @@ function Desktop() {
           onFocus={focusApp}
           onMove={moveApp}
         >
+
           {renderApplication(app)}
+
         </Window>
       ))}
 
@@ -311,7 +452,9 @@ function Desktop() {
         <StartMenu
           apps={apps}
           onAppClick={openApp}
-          onClose={() => setShowStartMenu(false)}
+          onClose={() =>
+            setShowStartMenu(false)
+          }
         />
       )}
 
