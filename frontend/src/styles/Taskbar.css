@@ -113,3 +113,46 @@
     display: none;
   }
 }
+
+/* Running application indicator */
+
+.taskbar-icon {
+  position: relative;
+}
+
+.taskbar-icon.running::after {
+  content: "";
+
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  width: 6px;
+  height: 3px;
+
+  background: #38bdf8;
+  border-radius: 5px;
+}
+
+/* Focused application */
+
+.taskbar-icon.focused {
+  background: rgba(56, 189, 248, 0.15);
+}
+
+.taskbar-icon.focused::after {
+  width: 18px;
+}
+
+@media (max-width: 400px) {
+  .taskbar-apps {
+    gap: 1px;
+  }
+
+  .taskbar-icon,
+  .start-button {
+    width: 28px;
+  }
+}

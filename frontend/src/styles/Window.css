@@ -1,0 +1,177 @@
+
+/* PRAVIX OS - Application Window */
+
+.app-window {
+  position: absolute;
+  top: calc(50% - 30px);
+  left: 50%;
+  transform: translate(-50%, -50%);
+
+  width: min(650px, calc(100% - 30px));
+  height: min(400px, calc(100% - 100px));
+
+  display: flex;
+  flex-direction: column;
+
+  background: #0f1c30;
+  color: white;
+
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 14px;
+
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.6);
+
+  overflow: hidden;
+  box-sizing: border-box;
+  z-index: 50;
+
+  animation: windowOpen 0.25s ease;
+}
+
+/* Window title bar */
+
+.window-titlebar {
+  height: 45px;
+  flex-shrink: 0;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  background: #1b2b42;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+
+  padding-left: 15px;
+}
+
+.window-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  font-size: 14px;
+  color: white;
+}
+
+/* Window controls */
+
+.window-controls {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.window-control,
+.window-close {
+  width: 50px;
+  height: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  background: transparent;
+  border: none;
+  border-radius: 0;
+
+  color: white;
+  font-size: 22px;
+
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.window-control:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.window-close:hover {
+  background: #dc2626;
+}
+
+.window-control:focus-visible,
+.window-close:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: -3px;
+}
+
+/* Window content */
+
+.window-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px;
+}
+
+/* Application placeholder */
+
+.app-placeholder {
+  min-height: 100%;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  gap: 15px;
+  text-align: center;
+}
+
+.placeholder-icon {
+  font-size: 60px;
+}
+
+.app-placeholder h2 {
+  color: #38bdf8;
+  font-size: 25px;
+}
+
+.app-placeholder p {
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+/* Maximized window */
+
+.app-window.maximized {
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: calc(100% - 60px);
+
+  transform: none;
+  border-radius: 0;
+
+  animation: none;
+  box-sizing: border-box;
+}
+
+/* Minimized window */
+
+.app-window.minimized {
+  display: none;
+}
+
+/* Opening animation */
+
+@keyframes windowOpen {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-window {
+    animation: none;
+  }
+}

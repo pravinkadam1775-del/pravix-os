@@ -2,15 +2,22 @@
 import { useState, useEffect } from "react";
 import "../styles/Taskbar.css";
 
-function Taskbar({ onAppClick }) {
+function Taskbar({
+  onAppClick,
+  activeApp,
+  isMinimized,
+}) {
+
   const [time, setTime] = useState(new Date());
 
   useEffect(() => {
+
     const timer = setInterval(() => {
       setTime(new Date());
     }, 1000);
 
     return () => clearInterval(timer);
+
   }, []);
 
   const pinnedApps = [
@@ -19,6 +26,17 @@ function Taskbar({ onAppClick }) {
     { icon: "💻", name: "Terminal" },
     { icon: "🤖", name: "PRAVIX AI" },
   ];
+
+  const taskbarApps = [...pinnedApps];
+
+  // Add running applications to the taskbar
+
+  if (
+    activeApp &&
+    !pinnedApps.some((app) => app.name === activeApp.name)
+  ) {
+    taskbarApps.push(activeApp);
+  }
 
   return (
     <div className="taskbar">
@@ -33,15 +51,23 @@ function Taskbar({ onAppClick }) {
           P
         </button>
 
-        {pinnedApps.map((app) => (
+        {taskbarApps.map((app) => (
+
           <button
             key={app.name}
-            className="taskbar-icon"
+            className={`taskbar-icon
+              ${activeApp?.name === app.name ? "running" : ""}
+              ${
+                activeApp?.name === app.name && !isMinimized
+                  ? "focused"
+                  : ""
+              }`}
             title={app.name}
             onClick={() => onAppClick(app.name)}
           >
             {app.icon}
           </button>
+
         ))}
 
       </div>
@@ -49,6 +75,7 @@ function Taskbar({ onAppClick }) {
       <div className="system-tray">
 
         <span title="Network status placeholder">📶</span>
+
         <span title="Volume placeholder">🔊</span>
 
         <div className="taskbar-clock">
