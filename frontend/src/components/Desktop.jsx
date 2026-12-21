@@ -7,6 +7,7 @@ import StartMenu from "./StartMenu";
 import Window from "./Window";
 
 import Calculator from "../apps/Calculator";
+import Notepad from "../apps/Notepad";
 
 import "../styles/Desktop.css";
 
@@ -42,16 +43,21 @@ function bringToFront(items, id) {
   );
 }
 
-// Load application content
+// Load built-in applications
 
 function renderApplication(app) {
   switch (app.name) {
+
     case "Calculator":
       return <Calculator />;
+
+    case "Notepad":
+      return <Notepad />;
 
     default:
       return (
         <div className="app-placeholder">
+
           <div className="placeholder-icon">
             {app.icon}
           </div>
@@ -59,6 +65,7 @@ function renderApplication(app) {
           <h2>{app.name}</h2>
 
           <p>Application is under development.</p>
+
         </div>
       );
   }
@@ -245,6 +252,8 @@ function Desktop() {
     >
       <div className="background-glow"></div>
 
+      {/* Desktop icons */}
+
       <div className="desktop-icons">
         {apps.map((app) => (
           <DesktopIcon
@@ -256,20 +265,28 @@ function Desktop() {
         ))}
       </div>
 
+      {/* Desktop branding */}
+
       <div className="desktop-brand">
+
         <div className="pravix-logo">P</div>
 
         <h1>PRAVIX OS</h1>
 
         <p>Your Digital Universe.</p>
+
       </div>
 
+      {/* Developer watermark */}
+
       <div className="desktop-watermark">
+
         <h4>PRAVIX OS</h4>
 
         <p>Developer Preview 1.0.0</p>
 
         <p>Developed by Pravin Kadam</p>
+
       </div>
 
       {/* Application windows */}
@@ -288,6 +305,8 @@ function Desktop() {
         </Window>
       ))}
 
+      {/* Start Menu */}
+
       {showStartMenu && (
         <StartMenu
           apps={apps}
@@ -296,11 +315,14 @@ function Desktop() {
         />
       )}
 
+      {/* Taskbar */}
+
       <Taskbar
         onAppClick={handleTaskbarClick}
         windows={windows}
         focusedApp={focusedApp}
       />
+
     </div>
   );
 }

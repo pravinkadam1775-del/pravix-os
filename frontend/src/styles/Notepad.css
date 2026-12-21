@@ -1,0 +1,424 @@
+
+/* PRAVIX OS - Multi-Document Notepad */
+
+.notepad-app {
+  width: 100%;
+  height: 100%;
+  min-height: 290px;
+
+  display: flex;
+  flex-direction: column;
+
+  background: #101e32;
+  color: white;
+
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: 12px;
+
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Header */
+
+.notepad-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  padding: 12px 15px;
+
+  background: #14263e;
+
+  border-bottom: 1px solid
+    rgba(255, 255, 255, 0.08);
+}
+
+.notepad-header h2 {
+  margin: 0;
+  color: #38bdf8;
+  font-size: 19px;
+}
+
+.notepad-header span {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+/* Main layout */
+
+.notepad-layout {
+  flex: 1;
+  min-height: 0;
+
+  display: flex;
+}
+
+/* Sidebar */
+
+.notepad-sidebar {
+  width: 175px;
+  flex-shrink: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  padding: 10px;
+
+  background: #142238;
+
+  border-right: 1px solid
+    rgba(255, 255, 255, 0.08);
+
+  box-sizing: border-box;
+}
+
+.notepad-new-button {
+  width: 100%;
+  padding: 10px;
+
+  background: #0284c7;
+  color: white;
+
+  border: none;
+  border-radius: 7px;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.notepad-new-button:hover {
+  background: #0ea5e9;
+}
+
+/* Search */
+
+.notepad-search {
+  width: 100%;
+
+  padding: 8px;
+
+  background: #081322;
+  color: white;
+
+  border: 1px solid #304761;
+  border-radius: 6px;
+
+  font-size: 12px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.notepad-search:focus {
+  border-color: #38bdf8;
+}
+
+.notepad-search::placeholder {
+  color: #64748b;
+}
+
+.notepad-sidebar-title {
+  color: #94a3b8;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+}
+
+/* Saved documents */
+
+.notepad-file-list {
+  flex: 1;
+  min-height: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  overflow-y: auto;
+}
+
+.notepad-file-item {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 9px 7px;
+
+  background: transparent;
+  color: #cbd5e1;
+
+  border: 1px solid transparent;
+  border-radius: 6px;
+
+  font-size: 12px;
+  text-align: left;
+
+  cursor: pointer;
+}
+
+.notepad-file-item:hover {
+  background: #20354e;
+}
+
+.notepad-file-item.active {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.3);
+  color: #38bdf8;
+}
+
+.notepad-file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notepad-no-files {
+  color: #64748b;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* Main editor */
+
+.notepad-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+
+  display: flex;
+  flex-direction: column;
+}
+
+/* Toolbar */
+
+.notepad-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+
+  padding: 8px;
+
+  background: #1b2b42;
+
+  border-bottom: 1px solid
+    rgba(255, 255, 255, 0.1);
+}
+
+.notepad-toolbar button {
+  padding: 7px 8px;
+
+  background: #20354e;
+  color: #e2e8f0;
+
+  border: 1px solid transparent;
+  border-radius: 5px;
+
+  font-size: 11px;
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+}
+
+.notepad-toolbar button:hover {
+  background: rgba(56, 189, 248, 0.2);
+}
+
+.notepad-toolbar button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.notepad-toolbar .notepad-delete:hover {
+  background: rgba(220, 38, 38, 0.25);
+  color: #fca5a5;
+}
+
+/* Filename */
+
+.notepad-filename {
+  width: 100%;
+
+  padding: 10px 12px;
+
+  background: #142238;
+  color: #38bdf8;
+
+  border: none;
+  border-bottom: 1px solid
+    rgba(255, 255, 255, 0.1);
+
+  font-size: 13px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.notepad-filename:focus {
+  border-bottom-color: #38bdf8;
+}
+
+/* Text editor */
+
+.notepad-editor {
+  flex: 1;
+
+  width: 100%;
+  min-height: 100px;
+
+  padding: 15px;
+
+  background: #081322;
+  color: #e2e8f0;
+
+  border: none;
+  outline: none;
+
+  resize: none;
+
+  font-family: Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.7;
+
+  box-sizing: border-box;
+}
+
+.notepad-editor::placeholder {
+  color: #64748b;
+}
+
+.notepad-editor::selection {
+  background: rgba(56, 189, 248, 0.35);
+}
+
+/* Status bar */
+
+.notepad-statusbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 6px;
+  padding: 8px;
+
+  background: #1b2b42;
+
+  border-top: 1px solid
+    rgba(255, 255, 255, 0.1);
+
+  font-size: 10px;
+}
+
+.notepad-statistics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  color: #94a3b8;
+}
+
+.notepad-status {
+  color: #4ade80;
+}
+
+/* Empty state */
+
+.notepad-empty {
+  flex: 1;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+  padding: 20px;
+
+  text-align: center;
+}
+
+.notepad-empty > span {
+  font-size: 40px;
+}
+
+.notepad-empty h3 {
+  margin: 0;
+  color: #38bdf8;
+  font-size: 16px;
+}
+
+.notepad-empty p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.notepad-empty button {
+  padding: 9px 12px;
+
+  background: #0284c7;
+  color: white;
+
+  border: none;
+  border-radius: 6px;
+
+  cursor: pointer;
+}
+
+/* Scrollbar */
+
+.notepad-app ::-webkit-scrollbar {
+  width: 6px;
+}
+
+.notepad-app ::-webkit-scrollbar-thumb {
+  background: #304761;
+  border-radius: 10px;
+}
+
+.notepad-app ::-webkit-scrollbar-track {
+  background: #081322;
+}
+
+/* Keyboard focus */
+
+.notepad-app button:focus-visible {
+  outline: 2px solid #38bdf8;
+}
+
+/* Responsive design */
+
+@media (max-width: 500px) {
+  .notepad-sidebar {
+    width: 115px;
+    padding: 6px;
+  }
+
+  .notepad-header h2 {
+    font-size: 15px;
+  }
+
+  .notepad-header span {
+    font-size: 10px;
+  }
+
+  .notepad-file-item {
+    font-size: 10px;
+    padding: 7px 4px;
+  }
+
+  .notepad-editor {
+    padding: 10px;
+    font-size: 12px;
+  }
+
+  .notepad-toolbar button {
+    font-size: 10px;
+    padding: 5px;
+  }
+}
