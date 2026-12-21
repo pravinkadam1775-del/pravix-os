@@ -1,0 +1,160 @@
+
+/* PRAVIX OS - Calculator Application */
+
+.calculator-app {
+  width: 100%;
+  max-width: 380px;
+
+  margin: 0 auto;
+  padding: 15px;
+
+  background: #101e32;
+  color: white;
+
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: 15px;
+
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.calculator-app:focus {
+  outline: none;
+}
+
+/* Calculator header */
+
+.calculator-header {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  margin-bottom: 15px;
+}
+
+.calculator-header h2 {
+  margin: 0;
+  color: #38bdf8;
+  font-size: 20px;
+}
+
+.calculator-header span {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+/* Display */
+
+.calculator-display {
+  background: #071322;
+
+  border: 1px solid rgba(56, 189, 248, 0.15);
+  border-radius: 10px;
+
+  padding: 15px;
+  margin-bottom: 15px;
+
+  text-align: right;
+}
+
+.calculator-expression {
+  min-height: 20px;
+  color: #94a3b8;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.calculator-result {
+  margin-top: 8px;
+
+  color: #38bdf8;
+  font-size: clamp(22px, 4vw, 32px);
+  font-weight: 600;
+
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Button grid */
+
+.calculator-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.calc-button {
+  height: 45px;
+  padding: 0;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background: #203149;
+  color: white;
+
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  font-size: 19px;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    transform 0.1s ease;
+}
+
+.calc-button:hover {
+  background: #304761;
+  border-color: rgba(56, 189, 248, 0.3);
+}
+
+.calc-button:active {
+  transform: scale(0.94);
+}
+
+.calc-button:focus-visible {
+  outline: 2px solid #38bdf8;
+}
+
+/* Operator buttons */
+
+.calc-operator {
+  background: #173e59;
+  color: #38bdf8;
+}
+
+.calc-operator:hover {
+  background: #205475;
+}
+
+/* Function buttons */
+
+.calc-function {
+  background: #29394e;
+  color: #cbd5e1;
+}
+
+/* Equals button */
+
+.calc-equals {
+  background: #0284c7;
+  color: white;
+}
+
+.calc-equals:hover {
+  background: #0ea5e9;
+}
+
+/* Footer */
+
+.calculator-footer {
+  margin-top: 15px;
+
+  text-align: center;
+  font-size: 11px;
+  color: #64748b;
+}

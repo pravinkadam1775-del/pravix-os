@@ -1,9 +1,13 @@
 
 import { useState, useRef } from "react";
+
 import DesktopIcon from "./DesktopIcon";
 import Taskbar from "./Taskbar";
 import StartMenu from "./StartMenu";
 import Window from "./Window";
+
+import Calculator from "../apps/Calculator";
+
 import "../styles/Desktop.css";
 
 const apps = [
@@ -14,8 +18,6 @@ const apps = [
   { id: 5, icon: "🤖", name: "PRAVIX AI" },
   { id: 6, icon: "⚙️", name: "Settings" },
 ];
-
-// Bring selected window to the front
 
 function bringToFront(items, id) {
   const sorted = [...items].sort(
@@ -40,6 +42,28 @@ function bringToFront(items, id) {
   );
 }
 
+// Load application content
+
+function renderApplication(app) {
+  switch (app.name) {
+    case "Calculator":
+      return <Calculator />;
+
+    default:
+      return (
+        <div className="app-placeholder">
+          <div className="placeholder-icon">
+            {app.icon}
+          </div>
+
+          <h2>{app.name}</h2>
+
+          <p>Application is under development.</p>
+        </div>
+      );
+  }
+}
+
 function Desktop() {
   const desktopRef = useRef(null);
 
@@ -47,8 +71,6 @@ function Desktop() {
 
   const [showStartMenu, setShowStartMenu] =
     useState(false);
-
-  // Open or restore application
 
   function openApp(name) {
     if (name === "Start Menu") {
@@ -103,21 +125,25 @@ function Desktop() {
 
       const newWindow = {
         ...app,
+
         x: Math.max(
           0,
           Math.min(
             maxX,
-            (desktop.clientWidth - width) / 2 + offset
+            (desktop.clientWidth - width) / 2
+              + offset
           )
         ),
+
         y: Math.max(
           0,
           Math.min(
             maxY,
-            (desktop.clientHeight - height - 60) / 2
-              + offset
+            (desktop.clientHeight - height - 60)
+              / 2 + offset
           )
         ),
+
         isMinimized: false,
         isMaximized: false,
         zIndex: 20,
@@ -132,15 +158,11 @@ function Desktop() {
     setShowStartMenu(false);
   }
 
-  // Close application
-
   function closeApp(id) {
     setWindows((previous) =>
       previous.filter((item) => item.id !== id)
     );
   }
-
-  // Minimize application
 
   function minimizeApp(id) {
     setWindows((previous) =>
@@ -151,8 +173,6 @@ function Desktop() {
       )
     );
   }
-
-  // Maximize or restore application
 
   function maximizeApp(id) {
     setWindows((previous) =>
@@ -170,15 +190,11 @@ function Desktop() {
     );
   }
 
-  // Focus application
-
   function focusApp(id) {
     setWindows((previous) =>
       bringToFront(previous, id)
     );
   }
-
-  // Update window position
 
   function moveApp(id, x, y) {
     setWindows((previous) =>
@@ -190,8 +206,6 @@ function Desktop() {
     );
   }
 
-  // Find the frontmost visible window
-
   const focusedApp = windows
     .filter((item) => !item.isMinimized)
     .reduce(
@@ -201,8 +215,6 @@ function Desktop() {
           : highest,
       null
     );
-
-  // Handle taskbar clicks
 
   function handleTaskbarClick(name) {
     if (name === "Start Menu") {
@@ -233,8 +245,6 @@ function Desktop() {
     >
       <div className="background-glow"></div>
 
-      {/* Desktop icons */}
-
       <div className="desktop-icons">
         {apps.map((app) => (
           <DesktopIcon
@@ -246,8 +256,6 @@ function Desktop() {
         ))}
       </div>
 
-      {/* Desktop branding */}
-
       <div className="desktop-brand">
         <div className="pravix-logo">P</div>
 
@@ -256,15 +264,15 @@ function Desktop() {
         <p>Your Digital Universe.</p>
       </div>
 
-      {/* Developer watermark */}
-
       <div className="desktop-watermark">
         <h4>PRAVIX OS</h4>
+
         <p>Developer Preview 1.0.0</p>
+
         <p>Developed by Pravin Kadam</p>
       </div>
 
-      {/* Multiple application windows */}
+      {/* Application windows */}
 
       {windows.map((app) => (
         <Window
@@ -276,19 +284,9 @@ function Desktop() {
           onFocus={focusApp}
           onMove={moveApp}
         >
-          <div className="app-placeholder">
-            <div className="placeholder-icon">
-              {app.icon}
-            </div>
-
-            <h2>{app.name}</h2>
-
-            <p>Application is under development.</p>
-          </div>
+          {renderApplication(app)}
         </Window>
       ))}
-
-      {/* Start Menu */}
 
       {showStartMenu && (
         <StartMenu
@@ -297,8 +295,6 @@ function Desktop() {
           onClose={() => setShowStartMenu(false)}
         />
       )}
-
-      {/* Taskbar */}
 
       <Taskbar
         onAppClick={handleTaskbarClick}
